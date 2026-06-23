@@ -1,4 +1,5 @@
 import React from 'react';
+import Link from 'next/link';
 
 export default function Home() {
   return (
@@ -12,9 +13,9 @@ export default function Home() {
             <h1 className="text-xl font-bold text-gray-900 tracking-tight">IPO Mentor AI <span className="text-blue-600">+ Trust Engine</span></h1>
           </div>
           <nav className="hidden md:flex space-x-6">
-            <a href="#" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">Learning Hub</a>
-            <a href="#" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">Assess Readiness</a>
-            <a href="#" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">Document AI</a>
+            <Link href="/" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">Learning Hub</Link>
+            <Link href="/assessment" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">Assess Readiness</Link>
+            <Link href="/assistant" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">AI Assistant</Link>
           </nav>
           <button className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full font-medium transition-colors shadow-sm">
             Get Started
