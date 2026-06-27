@@ -1,13 +1,14 @@
 import os
+import httpx
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from typing import List, Optional
 
 # For the AI Assistant
-from langchain.prompts import PromptTemplate
-from langchain_openai import ChatOpenAI
-from langchain.schema import HumanMessage, SystemMessage
+from langchain_core.prompts import PromptTemplate
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_core.messages import HumanMessage, SystemMessage
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -96,18 +97,58 @@ def evaluate_readiness(answers: AssessmentAnswers):
 
     return ReadinessResponse(score=score, level=level, recommendations=recommendations)
 
-# --- MODULE 3: AI IPO Assistant Endpoint ---
 @app.post("/api/chat", response_model=ChatResponse)
 def chat_with_assistant(req: ChatRequest):
-    # If OPENAI_API_KEY is not set, return a mock response for prototype purposes
-    api_key = os.getenv("OPENAI_API_KEY")
+    api_key = os.getenv("GOOGLE_API_KEY")
     if not api_key:
-        return ChatResponse(
-            reply=f"[MOCK AI] I received your message: '{req.message}'. (Note: OPENAI_API_KEY is not set in backend/.env, so I am operating in offline prototype mode. Once you add the key, I will convert your responses into formal regulatory language!)"
-        )
+        # Connect to free, no-key AI text generation endpoint (Pollinations.ai)
+        try:
+            system_prompt = "You are an expert IPO Mentor AI for SMEs. Your goal is to gather information about a company and help draft formal regulatory disclosures for their SME IPO offer document (e.g. SEBI guidelines, Risk Factors). Maintain a professional, encouraging, and highly knowledgeable tone."
+            messages = [{"role": "system", "content": system_prompt}]
+            
+            for msg in req.history:
+                role = msg.get("role", "user")
+                # Normalize assistant/system roles
+                if role not in ["user", "assistant", "system"]:
+                    role = "user"
+                messages.append({"role": role, "content": msg.get("content", "")})
+                
+            messages.append({"role": "user", "content": req.message})
+            
+            response = httpx.post(
+                "https://text.pollinations.ai/",
+                json={"messages": messages, "model": "openai"},
+                timeout=90.0
+            )
+            
+            if response.status_code == 200:
+                import json
+                reply_text = response.text
+                try:
+                    data = json.loads(reply_text)
+                    if isinstance(data, dict):
+                        if "content" in data:
+                            reply_text = data["content"]
+                        elif "reply" in data:
+                            reply_text = data["reply"]
+                        elif "choices" in data and len(data["choices"]) > 0:
+                            choice = data["choices"][0]
+                            if "message" in choice and "content" in choice["message"]:
+                                reply_text = choice["message"]["content"]
+                except Exception:
+                    pass
+                return ChatResponse(reply=reply_text)
+            else:
+                raise Exception(f"Pollinations API returned status code {response.status_code}")
+                
+        except Exception as e:
+            print(f"Free API error: {e}")
+            return ChatResponse(
+                reply=f"[Free API Offline]: I received your message: '{req.message}'. Please configure a GOOGLE_API_KEY in backend/.env for the enterprise Gemini fallback."
+            )
     
     try:
-        chat = ChatOpenAI(temperature=0.7, model_name="gpt-3.5-turbo")
+        chat = ChatGoogleGenerativeAI(model="gemini-1.5-flash", temperature=0.7)
         
         messages = [
             SystemMessage(content="You are an expert IPO Mentor AI for SMEs. Your goal is to gather information about a company and help draft formal regulatory disclosures for their SME IPO offer document. Maintain a professional, encouraging, and highly knowledgeable tone.")

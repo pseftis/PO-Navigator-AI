@@ -3,85 +3,77 @@ import Link from 'next/link';
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-gray-50 text-gray-900 font-sans">
-      <header className="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
-          <div className="flex items-center space-x-2">
-            <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold text-xl">
+    <div className="min-h-screen bg-black text-gray-100 font-sans relative overflow-hidden bg-gradient-radial">
+      {/* Abstract Background Elements */}
+      <div className="absolute top-[-20%] left-[-10%] w-[50%] h-[50%] bg-blue-900/20 rounded-full blur-[120px] pointer-events-none"></div>
+      <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] bg-purple-900/20 rounded-full blur-[100px] pointer-events-none"></div>
+
+      <header className="fixed w-full top-0 z-50 glass-panel border-b-0 border-b-white/5">
+        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+          <div className="flex items-center space-x-3">
+            <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold text-xl shadow-[0_0_15px_rgba(59,130,246,0.5)]">
               I
             </div>
-            <h1 className="text-xl font-bold text-gray-900 tracking-tight">IPO Mentor AI <span className="text-blue-600">+ Trust Engine</span></h1>
+            <h1 className="text-2xl font-bold tracking-tight">IPO Mentor AI <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-400">+ Trust Engine</span></h1>
           </div>
-          <nav className="hidden md:flex space-x-6">
-            <Link href="/" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">Learning Hub</Link>
-            <Link href="/assessment" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">Assess Readiness</Link>
-            <Link href="/assistant" className="text-gray-600 hover:text-blue-600 font-medium transition-colors">AI Assistant</Link>
+          <nav className="hidden md:flex space-x-8">
+            <Link href="/" className="text-gray-300 hover:text-white font-medium transition-colors text-sm uppercase tracking-wider">Platform</Link>
+            <Link href="/assessment" className="text-gray-300 hover:text-white font-medium transition-colors text-sm uppercase tracking-wider">Assess</Link>
+            <Link href="/assistant" className="text-gray-300 hover:text-white font-medium transition-colors text-sm uppercase tracking-wider">Assistant</Link>
           </nav>
-          <button className="bg-blue-600 hover:bg-blue-700 text-white px-5 py-2 rounded-full font-medium transition-colors shadow-sm">
-            Get Started
-          </button>
+          <Link href="/assessment">
+            <button className="glass-panel hover:bg-white/10 text-white px-6 py-2.5 rounded-full font-medium transition-all duration-300 border border-white/20 hover:border-blue-400">
+              Start Journey
+            </button>
+          </Link>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <div className="text-center mb-16 animate-fade-in-up">
-          <h2 className="text-4xl md:text-5xl font-extrabold text-gray-900 mb-4 tracking-tight">
-            Navigate Your SME IPO Journey <br className="hidden md:block" />
-            <span className="text-blue-600">With Confidence</span>
+      <main className="max-w-7xl mx-auto px-6 pt-40 pb-20 relative z-10">
+        <div className="text-center mb-24 animate-fade-in-up">
+          <div className="inline-block px-4 py-1.5 rounded-full glass-panel border border-blue-500/30 text-blue-400 text-sm font-semibold tracking-wide mb-6">
+            ENTERPRISE-GRADE IPO AUTOMATION
+          </div>
+          <h2 className="text-5xl md:text-7xl font-extrabold mb-6 tracking-tight leading-tight">
+            Navigate Your SME IPO <br className="hidden md:block" />
+            <span className="text-transparent bg-clip-text bg-gradient-to-r from-blue-500 via-indigo-400 to-purple-500 glow-text">With Absolute Certainty</span>
           </h2>
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto leading-relaxed">
-            AI-driven education, compliance automation, document intelligence, and expert collaboration — all in one powerful ecosystem.
+          <p className="text-xl text-gray-400 max-w-3xl mx-auto leading-relaxed font-light">
+            An intelligent, secure, and comprehensive platform combining AI document intelligence, continuous compliance, and a zero-trust verification engine.
           </p>
+          
+          <div className="mt-10 flex justify-center space-x-4">
+            <Link href="/assistant">
+              <button className="bg-blue-600 hover:bg-blue-500 text-white px-8 py-4 rounded-full font-bold transition-all duration-300 glow-box transform hover:-translate-y-1">
+                Launch AI Assistant
+              </button>
+            </Link>
+            <Link href="/assessment">
+              <button className="glass-panel hover:bg-white/10 text-white px-8 py-4 rounded-full font-bold transition-all duration-300 border border-white/10 hover:border-white/30 transform hover:-translate-y-1">
+                Check Readiness Score
+              </button>
+            </Link>
+          </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow duration-300">
-            <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 mb-6 text-2xl">
-              📚
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in-up delay-200">
+          {[
+            { title: "Learning Hub", icon: "📚", color: "blue", desc: "Interactive roadmaps and dynamic knowledge graphs for seamless regulatory education." },
+            { title: "Algorithmic Assessment", icon: "🎯", color: "purple", desc: "Multidimensional scoring of your financial and structural maturity for public listing." },
+            { title: "Context-Aware RAG", icon: "🤖", color: "indigo", desc: "Conversational AI that refines raw business inputs into strictly compliant DRHP language." },
+            { title: "Smart Vault (VDR)", icon: "🔐", color: "green", desc: "End-to-end encrypted virtual data room with automated missing-file detection." },
+            { title: "Zero-Trust Engine", icon: "🛡️", color: "red", desc: "Cryptographic forensic checks detecting forged PDFs and AI-hallucinated disclosures." },
+            { title: "Automated DRHP", icon: "📄", color: "yellow", desc: "Synthesize collected data into a structurally compliant draft document in hours, not months." }
+          ].map((feature, idx) => (
+            <div key={idx} className="glass-panel p-8 rounded-3xl hover:bg-white/[0.05] transition-all duration-500 group relative overflow-hidden">
+              <div className={`absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-${feature.color}-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity`}></div>
+              <div className={`w-14 h-14 bg-white/5 rounded-2xl flex items-center justify-center text-3xl mb-6 border border-white/10 group-hover:scale-110 transition-transform duration-300`}>
+                {feature.icon}
+              </div>
+              <h3 className="text-2xl font-bold mb-3 text-white tracking-wide">{feature.title}</h3>
+              <p className="text-gray-400 font-light leading-relaxed">{feature.desc}</p>
             </div>
-            <h3 className="text-xl font-bold mb-3 text-gray-900">1. Learning Hub</h3>
-            <p className="text-gray-600">Educate yourself with interactive roadmaps, eligibility checkers, and industry-specific guidance.</p>
-          </div>
-
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow duration-300">
-            <div className="w-12 h-12 bg-purple-100 rounded-xl flex items-center justify-center text-purple-600 mb-6 text-2xl">
-              🎯
-            </div>
-            <h3 className="text-xl font-bold mb-3 text-gray-900">2. Readiness Assessment</h3>
-            <p className="text-gray-600">Measure your IPO preparedness with a gamified AI assessment and get an actionable score.</p>
-          </div>
-
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow duration-300">
-            <div className="w-12 h-12 bg-green-100 rounded-xl flex items-center justify-center text-green-600 mb-6 text-2xl">
-              🤖
-            </div>
-            <h3 className="text-xl font-bold mb-3 text-gray-900">3. AI IPO Assistant</h3>
-            <p className="text-gray-600">Interact conversationally. The AI converts your responses into regulatory language seamlessly.</p>
-          </div>
-
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow duration-300">
-            <div className="w-12 h-12 bg-yellow-100 rounded-xl flex items-center justify-center text-yellow-600 mb-6 text-2xl">
-              📂
-            </div>
-            <h3 className="text-xl font-bold mb-3 text-gray-900">4. Smart Document System</h3>
-            <p className="text-gray-600">Drag-and-drop uploads, missing document alerts, and auto-categorization for all compliance files.</p>
-          </div>
-
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow duration-300">
-            <div className="w-12 h-12 bg-red-100 rounded-xl flex items-center justify-center text-red-600 mb-6 text-2xl">
-              🛡️
-            </div>
-            <h3 className="text-xl font-bold mb-3 text-gray-900">5. Trust Engine</h3>
-            <p className="text-gray-600">Detect document forgery, AI-generated content, and verify data consistency across filings.</p>
-          </div>
-
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-8 hover:shadow-md transition-shadow duration-300">
-            <div className="w-12 h-12 bg-indigo-100 rounded-xl flex items-center justify-center text-indigo-600 mb-6 text-2xl">
-              📄
-            </div>
-            <h3 className="text-xl font-bold mb-3 text-gray-900">6. Prospectus Generator</h3>
-            <p className="text-gray-600">Automatically generate draft IPO documents in hours instead of months with verifiable audit trails.</p>
-          </div>
+          ))}
         </div>
       </main>
     </div>
