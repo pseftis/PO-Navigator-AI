@@ -5,9 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="IPO Navigator AI — SME IPO readiness, offer-document preparation, compliance and learning workspace." />
   <title>IPO Navigator AI</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -41,6 +38,15 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <button class="ai-fab" id="aiFab" aria-label="Open IPO AI assistant"><span>✦</span><b>Ask IPO AI</b></button>
+  <section class="ai-panel" id="aiPanel" aria-label="IPO AI assistant" aria-hidden="true">
+    <header><span class="ai-orb">✦</span><div><strong>IPO Navigator AI</strong><small>Preparation copilot · Prototype</small></div><button id="aiClose" aria-label="Close assistant">×</button></header>
+    <div class="ai-context" id="aiContext">Helping with: Command centre</div>
+    <div class="ai-messages" id="aiMessages" aria-live="polite"></div>
+    <div class="ai-suggestions" id="aiSuggestions"></div>
+    <form class="ai-compose" id="aiForm"><textarea id="aiInput" rows="1" placeholder="Ask about readiness, documents, DRHP…" aria-label="Message IPO assistant"></textarea><button aria-label="Send message">➤</button></form>
+    <footer>Evidence-first guidance · Professional review required</footer>
+  </section>
   <div class="modal-backdrop" id="modalBackdrop" hidden>
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
       <button class="modal-close" id="modalClose" aria-label="Close">×</button>
