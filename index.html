@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="IPO Navigator AI — SME IPO readiness, offer-document preparation, compliance and learning workspace." />
+  <title>IPO Navigator AI</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a class="brand" href="#dashboard" aria-label="IPO Navigator home">
+        <span class="brand-mark">IN</span>
+        <span><strong>IPO Navigator</strong><small>AI preparation suite</small></span>
+      </a>
+      <nav id="nav" aria-label="Main navigation"></nav>
+      <div class="side-card">
+        <span class="eyebrow">Readiness score</span>
+        <div class="score-row"><strong id="sideScore">68</strong><span>/100</span></div>
+        <div class="progress"><i id="sideProgress" style="width:68%"></i></div>
+        <small>Complete 3 priority tasks to improve your score.</small>
+      </div>
+      <button class="ghost full" id="demoReset">↻ Reset demo data</button>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="icon-button menu-button" id="menuButton" aria-label="Open menu">☰</button>
+        <div class="company-switch"><span class="company-icon">AV</span><span><strong>Aranya Ventures Pvt. Ltd.</strong><small>NSE Emerge · Demo workspace</small></span></div>
+        <div class="top-actions">
+          <button class="icon-button" id="searchButton" aria-label="Search">⌕</button>
+          <button class="icon-button notification" aria-label="Notifications">◉<i></i></button>
+          <span class="avatar">YC</span>
+        </div>
+      </header>
+      <div id="app" tabindex="-1"></div>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" aria-label="Close">×</button>
+      <div id="modalContent"></div>
+    </section>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
