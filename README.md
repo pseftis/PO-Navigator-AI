@@ -16,7 +16,6 @@ IPO Navigator AI brings readiness assessment, document collection, compliance ch
 - Merchant banker, auditor, counsel and company-secretary review lanes
 - Guided troubleshooting and issue-resolution centre
 - IPO Learning Academy, glossary, lessons and knowledge checks
-- TechSprint submission-copy generator
 - Responsive and accessible UI with locally persisted demo progress
 
 ## Run locally
@@ -37,4 +36,3 @@ This public demonstration uses fictional sample-company data and stores demo sta
 
 - Repository: https://github.com/pseftis/IPO-Navigator-AI
 - Pitch: [TECHSPRINT_PITCH.md](TECHSPRINT_PITCH.md)
-- Submission copy: [TECHSPRINT_SUBMISSION.md](TECHSPRINT_SUBMISSION.md)
