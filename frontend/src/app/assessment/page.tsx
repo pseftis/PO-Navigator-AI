@@ -22,6 +22,17 @@ export default function ReadinessAssessment() {
   const [result, setResult] = useState<ReadinessResponse | null>(null);
   const [loading, setLoading] = useState(false);
 
+  React.useEffect(() => {
+    const handleAutofill = (e: Event) => {
+      const customEvent = e as CustomEvent;
+      if (customEvent.detail) {
+        setFormData(prev => ({ ...prev, ...customEvent.detail }));
+      }
+    };
+    window.addEventListener("assessment-autofill", handleAutofill);
+    return () => window.removeEventListener("assessment-autofill", handleAutofill);
+  }, []);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -98,6 +109,11 @@ export default function ReadinessAssessment() {
             <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center text-white font-bold text-xl group-hover:shadow-[0_0_15px_rgba(59,130,246,0.6)] transition-all">I</div>
             <h1 className="text-xl font-bold tracking-tight">Algorithmic Assessment</h1>
           </Link>
+          <nav className="hidden md:flex space-x-6">
+            <Link href="/" className="text-gray-300 hover:text-white font-medium transition-colors text-sm uppercase tracking-wider">Platform</Link>
+            <Link href="/assessment" className="text-blue-400 font-semibold transition-colors text-sm uppercase tracking-wider">Assess</Link>
+            <Link href="/assistant" className="text-gray-300 hover:text-white font-medium transition-colors text-sm uppercase tracking-wider">Assistant</Link>
+          </nav>
         </div>
       </header>
 

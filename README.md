@@ -10,8 +10,8 @@ By unifying AI-driven financial education, continuous compliance automation, int
 
 ## 🎥 Platform Demo (Workspace Walkthrough)
 
-![IPO Mentor AI Demo](/C:/Users/yates/.gemini/antigravity/brain/33bd5862-3062-47fa-a119-67b9d760845b/artifacts/ipo_mentor_demo.webp)
-*A walk-through showing AI chat, VDR Document Vault, Eligibility form, Compliance checklist, and DRHP Generator.*
+![IPO Mentor AI Demo](/C:/Users/yates/.gemini/antigravity/brain/33bd5862-3062-47fa-a119-67b9d760845b/artifacts/ipo_reduced_time.webp)
+*A walk-through showing AI chat, VDR Document Vault, Eligibility form, Compliance checklist, DRHP Generator, Peer Valuation Benchmarking, and ROC Registrar submission package generator.*
 
 For the step-by-step documentation, see [walkthrough.md](file:///C:/Users/yates/.gemini/antigravity/brain/33bd5862-3062-47fa-a119-67b9d760845b/artifacts/walkthrough.md).
 

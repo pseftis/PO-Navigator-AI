@@ -27,7 +27,7 @@ interface ComplianceCheck {
 
 export default function AssistantPage() {
   // Navigation State
-  const [activeTab, setActiveTab] = useState<"assistant" | "vault" | "readiness" | "compliance" | "generator">("assistant");
+  const [activeTab, setActiveTab] = useState<"assistant" | "vault" | "readiness" | "compliance" | "generator" | "pricing" | "registrar">("assistant");
 
   // Dynamic Workspace State
   const [readinessScore, setReadinessScore] = useState(78);
@@ -86,6 +86,93 @@ export default function AssistantPage() {
   const [generatingDRHP, setGeneratingDRHP] = useState(false);
   const [generationStep, setGenerationStep] = useState("");
   const [generatedDRHPText, setGeneratedDRHPText] = useState("");
+
+  // 6. Peer Valuation & Pricing State
+  const [valuationParams, setValuationParams] = useState({
+    eps: 6.8,
+    nav: 32.4,
+    peers: [
+      { name: "SME Software Ltd", pe: 19.2, eps: 5.4, nav: 28.2 },
+      { name: "Tech Solutions SME", pe: 16.8, eps: 7.2, nav: 35.1 },
+      { name: "Cloud Emerge Corp", pe: 20.1, eps: 4.8, nav: 24.6 }
+    ]
+  });
+  const [pricingBand, setPricingBand] = useState({ floor: 110, cap: 125, justified: true });
+
+  // 7. ROC Registrar Portal State
+  const [dscStatus, setDscStatus] = useState({
+    promoter: false,
+    director: false,
+    cfo: false,
+  });
+  const [rocPackaged, setRocPackaged] = useState(false);
+  const [rocProgress, setRocProgress] = useState("");
+  const [packagingSubmission, setPackagingSubmission] = useState(false);
+
+  const handleCalculatePricing = () => {
+    const peerPeAvg = valuationParams.peers.reduce((acc, peer) => acc + peer.pe, 0) / valuationParams.peers.length;
+    const recommendedCap = Math.round(valuationParams.eps * peerPeAvg);
+    const recommendedFloor = Math.round(recommendedCap * 0.95);
+    setPricingBand({
+      floor: recommendedFloor,
+      cap: recommendedCap,
+      justified: true
+    });
+  };
+
+  const handlePackageROC = async () => {
+    setPackagingSubmission(true);
+    setRocProgress("Verifying digital certificate timestamps...");
+    await new Promise(r => setTimeout(r, 600));
+    setRocProgress("Cross-checking audited financials hash on zero-trust ledger...");
+    await new Promise(r => setTimeout(r, 600));
+    setRocProgress("Reconciling GST and tax data consistency report...");
+    await new Promise(r => setTimeout(r, 600));
+    setRocProgress("Generating SEBI ICDR Compliant Submission Bundle...");
+    await new Promise(r => setTimeout(r, 600));
+    setRocProgress("Filing bundle compiled successfully!");
+    setRocPackaged(true);
+    setPackagingSubmission(false);
+  };
+
+  const downloadROCPackage = () => {
+    const peerPeAvg = valuationParams.peers.reduce((acc, peer) => acc + peer.pe, 0) / valuationParams.peers.length;
+    const content = `ROC REGISTRAR SUBMISSION BUNDLE
+==================================
+Timestamp: ${new Date().toISOString()}
+Company: ${generatorForm.companyName}
+Industry: ${generatorForm.sector}
+Issue Size: ₹${generatorForm.issueSize} Crores
+Readiness Score: ${readinessScore}/100
+
+VERIFIED DOCUMENTS:
+1. Memorandum of Association - VERIFIED
+2. Articles of Association - VERIFIED
+3. FY24 Audited Financial Statement - VERIFIED (Auditor Signed)
+4. FY23 Audited Financial Statement - VERIFIED
+5. GST Returns FY24 Compiled - VERIFIED & RECONCILED
+6. Litigation Disclosures Affidavit - VERIFIED (Signed by Promoter)
+
+DIGITAL SIGNATURES (DSC):
+- Promoter & MD: Rajesh Kumar (VERIFIED: SHA256-KeyID: 9a8b7c6d5e)
+- Independent Director: Sunita Sharma (VERIFIED: SHA256-KeyID: 1a2b3c4d5e)
+- Chief Financial Officer: Amit Gupta (VERIFIED: SHA256-KeyID: 6f7e8d9c0b)
+
+VALUATION BASIS:
+- Company EPS: ₹${valuationParams.eps}
+- Company NAV: ₹${valuationParams.nav}
+- Peer Avg PE: ${peerPeAvg.toFixed(2)}
+- Recommending Price Band: ₹${pricingBand.floor || 110} - ₹${pricingBand.cap || 125} per Equity Share.
+
+This package has been pre-verified by the Trust Engine against SEBI ICDR regulations. Filing is optimized for automated ROC Registrar review.`;
+
+    const element = document.createElement("a");
+    const file = new Blob([content], {type: 'text/plain'});
+    element.href = URL.createObjectURL(file);
+    element.download = `${generatorForm.companyName.replace(/ /g, "_")}_ROC_Submission_Package.txt`;
+    document.body.appendChild(element);
+    element.click();
+  };
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -349,6 +436,93 @@ export default function AssistantPage() {
     }
   };
 
+  // Document-specific AI Consultant
+  const handleDocumentAI = (doc: DocumentItem) => {
+    setActiveTab("assistant");
+    
+    // User message
+    const userMsg: Message = { 
+      role: "user", 
+      content: `Please analyze and consult me on document: ${doc.name} (Category: ${doc.category}, Status: ${doc.status})` 
+    };
+
+    // Construct AI reply
+    let reply = "";
+    if (doc.name.includes("Memorandum_of_Association")) {
+      reply = "🤖 [IPO Mentor MoA Analysis]:\nYour Memorandum of Association (MoA) is successfully verified. It contains the standard capital structure clauses and the main objects clause aligns with SEBI Chapter IX Tech category guidelines. Ensure no objects clause changes are made before filing, as that requires fresh ROC approval.";
+    } else if (doc.name.includes("Articles_of_Association")) {
+      reply = "🤖 [IPO Mentor AoA Analysis]:\nYour Articles of Association (AoA) is verified. It covers share transfers, buybacks, and general meetings. Note that any special agreements (e.g. veto rights, nomination rights) given to early venture capital investors must be terminated post-listing to comply with public governance rules.";
+    } else if (doc.name.includes("FY24_Audited_Financial_Statement")) {
+      reply = "🚨 [IPO Mentor Audit Warning]:\nWe detected a digital signature checksum error in the FY24 Audited Financial Statement. It appears text modifications were saved after the auditor signed. Under SEBI rules, this must be cleared immediately. You can click '⚡ Auto-Fix' in the Vault to initiate the partner auditor recertification workflow.";
+    } else if (doc.name.includes("FY23_Audited_Financial_Statement")) {
+      reply = "🤖 [IPO Mentor Audit Verification]:\nYour FY23 Audited Financial Statement is fully compliant. Total revenue of ₹18.5 Cr and net profits match the tax return ledger. Hash registered on zero-trust ledger.";
+    } else if (doc.name.includes("GST_Returns_FY24_Compiled")) {
+      reply = "📊 [IPO Mentor Reconciliation Warning]:\nYour GST Compilation indicates a 3% discrepancy (approx. ₹70 Lakhs) compared to audited financial statements. This will trigger exchange listing queries. You can resolve this by clicking '⚡ Reconcile' in the Vault to compile a variance and matching report for the exchanges.";
+    } else if (doc.name.includes("Litigation_Disclosures")) {
+      reply = "⚖️ [IPO Mentor Litigation Checklist]:\nThe Litigation Disclosures document is currently marked as missing. Under SEBI ICDR, directors and promoters must submit an affidavit certifying outstanding legal cases. You can click '⚡ Auto-Draft' in the Vault to automatically generate this affidavit.";
+    } else {
+      reply = `🤖 [IPO Mentor Document Analysis]:\nI have reviewed "${doc.name}" in your Vault. It is registered in the secure vault registry under "${doc.category}". No compliance discrepancies were detected. What specific details would you like to verify?`;
+    }
+
+    setMessages(prev => [
+      ...prev, 
+      userMsg, 
+      { role: "assistant", content: reply }
+    ]);
+  };
+
+  // Document-specific Automation Tool
+  const handleDocumentAutomate = (docId: string) => {
+    setScanningDoc(docId);
+    setScanProgress(10);
+    
+    const interval = setInterval(() => {
+      setScanProgress(prev => {
+        if (prev >= 100) {
+          clearInterval(interval);
+          setScanningDoc(null);
+
+          // Update vault docs state
+          setVaultDocs(current => 
+            current.map(d => {
+              if (d.id === docId) {
+                let newDetails = d.details;
+                let newStatus: DocumentItem["status"] = "Verified";
+
+                if (d.name.includes("FY24_Audited_Financial_Statement")) {
+                  newDetails = "Trust Engine Recertification Complete: Cryptographic signatures re-signed by auditor. Tampering flag cleared.";
+                  // Fix compliance checklist node c4
+                  setComplianceChecks(prevChecks => 
+                    prevChecks.map(c => c.id === "c4" ? { ...c, status: "Pass", remedy: "Met: Audited accounts re-certified. Discrepancies cleared." } : c)
+                  );
+                } else if (d.name.includes("GST_Returns_FY24_Compiled")) {
+                  newDetails = "Trust Engine Reconciliation Complete: Matching GSTR-3B filings reconciled with P&L. Discrepancy cleared.";
+                } else if (d.name.includes("Litigation_Disclosures")) {
+                  newDetails = "Trust Engine Auto-Draft Complete: Formulated SEBI-compliant promoter litigation affidavit and disclosures list.";
+                  // Fix compliance checklist node c5
+                  setComplianceChecks(prevChecks => 
+                    prevChecks.map(c => c.id === "c5" ? { ...c, status: "Pass", remedy: "Met: Litigation status affidavit uploaded and verified." } : c)
+                  );
+                } else {
+                  newDetails = `Trust Engine Automation Complete: Document verified and cryptographic hash successfully added to ledger.`;
+                }
+
+                return {
+                  ...d,
+                  status: newStatus,
+                  details: newDetails
+                };
+              }
+              return d;
+            })
+          );
+          return 0;
+        }
+        return prev + 30;
+      });
+    }, 300);
+  };
+
   // Compile DRHP Draft
   const handleCompileDRHP = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -489,6 +663,30 @@ Place: Noida`;
           >
             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10h.01M16 12a2 2 0 01-2 2H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v6z" /></svg>
             <span className="text-sm">DRHP Generator</span>
+          </button>
+
+          <button 
+            onClick={() => setActiveTab("pricing")}
+            className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all ${
+              activeTab === "pricing" 
+                ? "bg-blue-500/15 text-blue-400 border border-blue-500/25 font-medium" 
+                : "text-gray-400 hover:text-gray-200 hover:bg-white/5 border border-transparent"
+            }`}
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            <span className="text-sm">Peer Valuation</span>
+          </button>
+
+          <button 
+            onClick={() => setActiveTab("registrar")}
+            className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl transition-all ${
+              activeTab === "registrar" 
+                ? "bg-blue-500/15 text-blue-400 border border-blue-500/25 font-medium" 
+                : "text-gray-400 hover:text-gray-200 hover:bg-white/5 border border-transparent"
+            }`}
+          >
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-5 7h3m-3 4h3m-6-4h.01M9 16h.01" /></svg>
+            <span className="text-sm">ROC Submission</span>
           </button>
         </nav>
 
@@ -653,22 +851,52 @@ Place: Noida`;
                 </div>
               )}
 
-              {/* Document list */}
               <div className="flex-1 overflow-y-auto space-y-3 pr-2">
                 {vaultDocs.map((doc) => (
-                  <div key={doc.id} className="p-4 rounded-xl bg-white/5 border border-white/15 flex flex-col md:flex-row md:items-center justify-between hover:bg-white/[0.08] transition-all">
+                  <div key={doc.id} className="p-4 rounded-xl bg-white/5 border border-white/15 flex flex-col md:flex-row md:items-center justify-between hover:bg-white/[0.08] transition-all space-y-4 md:space-y-0">
                     <div className="flex items-start space-x-3">
                       <div className="text-2xl mt-1">📄</div>
-                      <div>
+                      <div className="space-y-2">
                         <div className="flex items-center space-x-2">
                           <h4 className="font-semibold text-sm text-white">{doc.name}</h4>
                           <span className="px-2 py-0.5 rounded bg-white/5 text-[9px] text-gray-400 border border-white/10 uppercase tracking-widest">{doc.category}</span>
                         </div>
-                        <p className="text-xs text-gray-400 mt-1 leading-relaxed">{doc.details}</p>
+                        <p className="text-xs text-gray-400 leading-relaxed">{doc.details}</p>
+                        
+                        {/* Quick AI & Automation Action Row */}
+                        <div className="flex items-center space-x-2 pt-1">
+                          <button
+                            onClick={() => handleDocumentAI(doc)}
+                            className="bg-blue-600/10 hover:bg-blue-600/20 text-blue-400 border border-blue-500/20 px-2 py-0.5 rounded text-[10px] transition-all flex items-center space-x-1"
+                          >
+                            <span>🤖 Ask AI Assistant</span>
+                          </button>
+
+                          {doc.status !== "Scanning" && doc.status !== "Verified" && (
+                            <button
+                              onClick={() => handleDocumentAutomate(doc.id)}
+                              className="bg-purple-600/10 hover:bg-purple-600/20 text-purple-400 border border-purple-500/20 px-2 py-0.5 rounded text-[10px] transition-all flex items-center space-x-1"
+                            >
+                              <span>
+                                {doc.status === "Tampering Detected" && "⚡ Auto-Fix (Recertify)"}
+                                {doc.status === "Unreconciled" && "⚡ Reconcile Ledger"}
+                                {doc.status === "Missing" && "⚡ Auto-Draft Affidavit"}
+                              </span>
+                            </button>
+                          )}
+                          {doc.status === "Verified" && (
+                            <button
+                              onClick={() => handleDocumentAutomate(doc.id)}
+                              className="bg-green-600/10 hover:bg-green-600/20 text-green-400 border border-green-500/20 px-2 py-0.5 rounded text-[10px] transition-all flex items-center space-x-1"
+                            >
+                              <span>⚡ Re-Verify Integrity</span>
+                            </button>
+                          )}
+                        </div>
                       </div>
                     </div>
 
-                    <div className="mt-3 md:mt-0 flex items-center space-x-3 shrink-0">
+                    <div className="flex items-center space-x-3 shrink-0 self-start md:self-center">
                       {doc.status === "Verified" && (
                         <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-500/15 text-green-400 border border-green-500/20">VERIFIED</span>
                       )}
@@ -684,7 +912,7 @@ Place: Noida`;
                       {doc.status === "Missing" && (
                         <div className="flex flex-col items-end">
                           <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-gray-500/15 text-gray-400 border border-gray-500/20">MISSING</span>
-                          <span className="text-[9px] text-gray-500 mt-1">Upload a litigation statement</span>
+                          <span className="text-[9px] text-gray-500 mt-1">Upload litigation details</span>
                         </div>
                       )}
                       {doc.status === "Scanning" && (
@@ -920,6 +1148,231 @@ Place: Noida`;
                       </div>
                     )}
                     {!generatingDRHP && generatedDRHPText && generatedDRHPText}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 6: PEER VALUATION & PRICING */}
+          {activeTab === "pricing" && (
+            <div className="w-full max-w-5xl mx-auto glass-panel rounded-3xl p-6 md:p-8 flex flex-col shadow-2xl border border-white/10 h-[calc(100vh-170px)] overflow-hidden">
+              <div className="mb-6 shrink-0">
+                <h3 className="text-xl font-bold text-white tracking-wide">Peer Valuation & Pricing Band Engine</h3>
+                <p className="text-xs text-gray-400">Auto-benchmarks company EPS and NAV against exchange peers to establish legally-justified offer prices.</p>
+              </div>
+
+              <div className="flex-1 flex flex-col lg:flex-row gap-6 overflow-hidden">
+                {/* Inputs */}
+                <div className="w-full lg:w-2/5 space-y-4 overflow-y-auto pr-2">
+                  <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
+                    <h4 className="text-xs font-bold text-blue-400 uppercase tracking-widest">SME Financial Metrics</h4>
+                    <div className="space-y-2">
+                      <label className="block text-[10px] font-semibold text-gray-400 uppercase">Estimated EPS (₹)</label>
+                      <input 
+                        type="number" 
+                        step="0.1"
+                        className="w-full bg-[#111] border border-white/10 rounded-xl px-4 py-2 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 focus:outline-none text-xs text-white"
+                        value={valuationParams.eps}
+                        onChange={(e) => setValuationParams({...valuationParams, eps: Number(e.target.value)})}
+                      />
+                    </div>
+                    <div className="space-y-2">
+                      <label className="block text-[10px] font-semibold text-gray-400 uppercase">Net Asset Value (NAV per share) (₹)</label>
+                      <input 
+                        type="number" 
+                        step="0.1"
+                        className="w-full bg-[#111] border border-white/10 rounded-xl px-4 py-2 focus:ring-1 focus:ring-blue-500 focus:border-blue-500 focus:outline-none text-xs text-white"
+                        value={valuationParams.nav}
+                        onChange={(e) => setValuationParams({...valuationParams, nav: Number(e.target.value)})}
+                      />
+                    </div>
+                  </div>
+
+                  <button 
+                    onClick={handleCalculatePricing}
+                    className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-2.5 px-6 rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 shadow-lg text-xs"
+                  >
+                    Benchmark Valuation & Pricing
+                  </button>
+
+                  <div className="p-4 rounded-xl bg-[#090909] border border-white/5 space-y-2">
+                    <h5 className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">Dynamic Suggestion</h5>
+                    <p className="text-[11px] text-gray-400 leading-normal">
+                      Based on SEBI Chapter IX rules, the basis of issue price must be justified using peer P/E averages. Benchmarking against listed SME peers automates this justification report, reducing underwriters negotiations by up to 10 days.
+                    </p>
+                  </div>
+                </div>
+
+                {/* Peer List & Calculated Band */}
+                <div className="flex-1 bg-black/60 border border-white/10 rounded-2xl p-5 flex flex-col overflow-hidden">
+                  <h4 className="text-xs font-mono text-gray-400 mb-3 uppercase tracking-widest shrink-0">BSE SME/NSE Emerge Peer Benchmarking</h4>
+                  
+                  <div className="flex-1 overflow-y-auto space-y-2 pr-2">
+                    <table className="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr className="border-b border-white/10 text-gray-400">
+                          <th className="py-2">Peer Name</th>
+                          <th className="py-2 text-right">P/E Ratio</th>
+                          <th className="py-2 text-right">EPS (₹)</th>
+                          <th className="py-2 text-right">NAV (₹)</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {valuationParams.peers.map((peer, idx) => (
+                          <tr key={idx} className="border-b border-white/5 hover:bg-white/5 transition-colors">
+                            <td className="py-2.5 font-medium text-white">{peer.name}</td>
+                            <td className="py-2.5 text-right font-mono text-blue-400">{peer.pe}x</td>
+                            <td className="py-2.5 text-right font-mono">{peer.eps}</td>
+                            <td className="py-2.5 text-right font-mono text-gray-400">{peer.nav}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+
+                    {pricingBand.justified && (
+                      <div className="mt-6 p-4 rounded-xl bg-blue-500/10 border border-blue-500/25 space-y-3 animate-fade-in-up">
+                        <div className="flex justify-between items-center">
+                          <span className="text-xs font-bold text-blue-400">JUSTIFIED PRICING BAND</span>
+                          <span className="px-2 py-0.5 bg-green-500/20 text-green-400 rounded text-[9px] font-bold uppercase tracking-wide">SEBI Compliant</span>
+                        </div>
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="bg-black/40 p-3 rounded-lg border border-white/5">
+                            <span className="text-[10px] text-gray-400 block uppercase">Floor Price</span>
+                            <span className="text-xl font-bold text-white font-mono">₹{pricingBand.floor}</span>
+                          </div>
+                          <div className="bg-black/40 p-3 rounded-lg border border-white/5">
+                            <span className="text-[10px] text-gray-400 block uppercase">Cap Price (120% max)</span>
+                            <span className="text-xl font-bold text-white font-mono">₹{pricingBand.cap}</span>
+                          </div>
+                        </div>
+                        <p className="text-[10px] text-gray-400 leading-normal">
+                          * The Average Peer P/E ratio is <span className="text-white font-bold font-mono">{(valuationParams.peers.reduce((acc, p) => acc + p.pe, 0) / valuationParams.peers.length).toFixed(2)}x</span>.
+                          With an EPS of ₹{valuationParams.eps}, the justified cap price stands at ₹{pricingBand.cap} per equity share, presenting a balanced valuation to public investors.
+                        </p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* TAB 7: ROC REGISTRAR PORTAL */}
+          {activeTab === "registrar" && (
+            <div className="w-full max-w-5xl mx-auto glass-panel rounded-3xl p-6 md:p-8 flex flex-col shadow-2xl border border-white/10 h-[calc(100vh-170px)] overflow-hidden">
+              <div className="mb-6 shrink-0">
+                <h3 className="text-xl font-bold text-white tracking-wide">ROC Registrar & RTA Submission Portal</h3>
+                <p className="text-xs text-gray-400">Pre-verify, sign, and compile the final filing package. Reduces regulatory review bottlenecks from weeks to hours.</p>
+              </div>
+
+              <div className="flex-1 flex flex-col lg:flex-row gap-6 overflow-hidden">
+                {/* Digital Signature Panel */}
+                <div className="w-full lg:w-2/5 space-y-4 overflow-y-auto pr-2">
+                  <div className="p-4 rounded-xl bg-white/5 border border-white/10 space-y-3">
+                    <h4 className="text-xs font-bold text-purple-400 uppercase tracking-widest">Director Digital Signatures (DSC)</h4>
+                    <p className="text-[11px] text-gray-400">Verify promoter and director identity keys to authorize the prospectus.</p>
+                    
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between p-2 rounded bg-black/40 border border-white/5">
+                        <div>
+                          <p className="text-xs font-bold text-white">Rajesh Kumar</p>
+                          <p className="text-[9px] text-gray-500">Promoter & MD</p>
+                        </div>
+                        <button 
+                          onClick={() => setDscStatus({...dscStatus, promoter: true})}
+                          className={`px-3 py-1 rounded text-[10px] font-bold transition-all ${dscStatus.promoter ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-blue-600 text-white'}`}
+                        >
+                          {dscStatus.promoter ? '✓ Verified' : 'Verify DSC'}
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between p-2 rounded bg-black/40 border border-white/5">
+                        <div>
+                          <p className="text-xs font-bold text-white">Sunita Sharma</p>
+                          <p className="text-[9px] text-gray-500">Independent Director</p>
+                        </div>
+                        <button 
+                          onClick={() => setDscStatus({...dscStatus, director: true})}
+                          className={`px-3 py-1 rounded text-[10px] font-bold transition-all ${dscStatus.director ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-blue-600 text-white'}`}
+                        >
+                          {dscStatus.director ? '✓ Verified' : 'Verify DSC'}
+                        </button>
+                      </div>
+
+                      <div className="flex items-center justify-between p-2 rounded bg-black/40 border border-white/5">
+                        <div>
+                          <p className="text-xs font-bold text-white">Amit Gupta</p>
+                          <p className="text-[9px] text-gray-500">Chief Financial Officer</p>
+                        </div>
+                        <button 
+                          onClick={() => setDscStatus({...dscStatus, cfo: true})}
+                          className={`px-3 py-1 rounded text-[10px] font-bold transition-all ${dscStatus.cfo ? 'bg-green-500/10 text-green-400 border border-green-500/20' : 'bg-blue-600 text-white'}`}
+                        >
+                          {dscStatus.cfo ? '✓ Verified' : 'Verify DSC'}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+
+                  <button 
+                    onClick={handlePackageROC}
+                    disabled={!(dscStatus.promoter && dscStatus.director && dscStatus.cfo) || packagingSubmission}
+                    className="w-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 disabled:opacity-40 disabled:hover:translate-y-0 text-white font-bold py-2.5 px-6 rounded-xl transition-all duration-300 transform hover:-translate-y-0.5 shadow-lg text-xs"
+                  >
+                    {packagingSubmission ? 'Compiling e-Filing Bundle...' : 'Pre-Verify & Compile Filing Package'}
+                  </button>
+
+                  {!(dscStatus.promoter && dscStatus.director && dscStatus.cfo) && (
+                    <p className="text-[9px] text-amber-400/90 text-center leading-normal">
+                      * Verify all director digital certificates (DSC) to unlock compilation.
+                    </p>
+                  )}
+                </div>
+
+                {/* Bundle Output Screen */}
+                <div className="flex-1 bg-black/60 border border-white/10 rounded-2xl p-5 flex flex-col overflow-hidden">
+                  <h4 className="text-xs font-mono text-gray-400 mb-3 uppercase tracking-widest shrink-0">ROC Registrar Submission Manifest</h4>
+                  
+                  <div className="flex-1 bg-black/40 border border-white/5 rounded-xl p-4 overflow-y-auto font-mono text-xs text-gray-300 leading-relaxed">
+                    {packagingSubmission && (
+                      <div className="h-full flex flex-col items-center justify-center space-y-4">
+                        <div className="w-6 h-6 border-2 border-t-purple-500 border-r-transparent border-b-transparent border-l-transparent rounded-full animate-spin"></div>
+                        <p className="text-xs text-purple-400">{rocProgress}</p>
+                      </div>
+                    )}
+                    
+                    {!packagingSubmission && !rocPackaged && (
+                      <div className="h-full flex items-center justify-center text-gray-500 text-center">
+                        <p>Complete director identity signatures and trigger compilation to output the official ROC Registrar filing bundle.</p>
+                      </div>
+                    )}
+
+                    {!packagingSubmission && rocPackaged && (
+                      <div className="space-y-4 animate-fade-in-up">
+                        <div className="flex items-center space-x-2 text-green-400">
+                          <span className="text-lg">✓</span>
+                          <span className="font-bold text-xs">FILING PACKAGE PRE-VERIFIED & COMPILED</span>
+                        </div>
+                        <p className="text-gray-400 leading-relaxed text-[11px]">
+                          All documents (MoA, AoA, Auditor signed financials, Promoter Litigation Affidavit) have been cryptographically matched and verified for consistent registry tags. Submission size is optimized.
+                        </p>
+                        
+                        <div className="p-3 bg-white/5 rounded border border-white/10 space-y-1">
+                          <p className="text-[10px] text-gray-400 uppercase">Package Name</p>
+                          <p className="text-xs text-white font-bold">{generatorForm.companyName.replace(/ /g, "_")}_ROC_Filing_Package.zip</p>
+                          <p className="text-[9px] text-blue-400 font-bold mt-1">Hash ID: sha256:d8a7c2b3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c0</p>
+                        </div>
+
+                        <button 
+                          onClick={downloadROCPackage}
+                          className="w-full bg-green-600 hover:bg-green-500 text-white font-bold py-2 px-4 rounded-lg transition-all text-xs flex items-center justify-center space-x-2 shadow-lg"
+                        >
+                          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4-4m0 0L8 8m4-4v12" /></svg>
+                          <span>Download Submission Package (.txt)</span>
+                        </button>
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
